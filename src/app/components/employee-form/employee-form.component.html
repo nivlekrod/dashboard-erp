@@ -1,1 +1,98 @@
-<p>employee-form works!</p>
+<div class="form-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Create New Employee</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (successMessage()) {
+        <div class="alert success">{{ successMessage() }}</div>
+      }
+      @if (errorMessage()) {
+        <div class="alert error">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" class="employee-form">
+
+        <!-- Name Field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" placeholder="Enter full name">
+          @if (employeeForm.get('name')?.invalid && employeeForm.get('name')?.touched) {
+            <mat-error>Name is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Salary Field -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Salary</mat-label>
+          <input matInput type="number" formControlName="salary" placeholder="0.00">
+          <span matTextPrefix>$&nbsp;</span>
+          @if (employeeForm.get('salary')?.invalid && employeeForm.get('salary')?.touched) {
+            <mat-error>Valid salary is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Dates Row -->
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Admission Date</mat-label>
+            <input matInput type="date" formControlName="admission">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Birth Date</mat-label>
+            <input matInput type="date" formControlName="birth">
+          </mat-form-field>
+        </div>
+
+        <!-- Gender Selection -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Gender</mat-label>
+          <mat-select formControlName="gender">
+            <mat-option [value]="genderEnum.MALE">Male</mat-option>
+            <mat-option [value]="genderEnum.FEMALE">Female</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Foreign Keys Row -->
+        <div class="form-row three-cols">
+          <mat-form-field appearance="outline">
+            <mat-label>Department ID</mat-label>
+            <input matInput type="number" formControlName="department">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>District ID</mat-label>
+            <input matInput type="number" formControlName="district">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Marital Status ID</mat-label>
+            <input matInput type="number" formControlName="marital_status">
+          </mat-form-field>
+        </div>
+
+        <!-- Active Status -->
+        <div class="toggle-section">
+          <mat-checkbox formControlName="is_active" color="primary">
+            Is Active Employee
+          </mat-checkbox>
+        </div>
+
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-raised-button color="primary"
+              [disabled]="employeeForm.invalid || isLoading()"
+              (click)="onSubmit()">
+        @if (isLoading()) {
+          <mat-spinner diameter="20"></mat-spinner> Saving...
+        } @else {
+          Save Employee
+        }
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -5,15 +5,23 @@ import {
   GenderDistribution,
 } from '../../models/dashboard/employee-dashboard.models';
 import { Employee } from '../../models/employee.model';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-employee-dashboard',
-  imports: [],
+  imports: [MatCardModule, MatTableModule, MatChipsModule, MatProgressSpinnerModule, MatIconModule],
   templateUrl: './employee-dashboard.component.html',
   styleUrl: './employee-dashboard.component.css',
 })
 export class EmployeeDashboardComponent implements OnInit {
   private readonly dashboardService = inject(EmployeeDashboardService);
+
+  // Define the columns for the Material Table
+  displayedColumns: string[] = ['name', 'admission', 'status'];
 
   // UI State Signals
   isLoading = signal<boolean>(true);
@@ -47,7 +55,6 @@ export class EmployeeDashboardComponent implements OnInit {
       error: (err) => this.handleError(err),
     });
   }
-
 
   private handleError(error: any): void {
     console.error('Dashboard Error:', error);
