@@ -1,33 +1,41 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatTableModule } from '@angular/material/table';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
 import { EmployeeDashboardService } from '../../services/dashboard/employee-dashboard-service';
 import {
   EmployeeStatusMetrics,
   GenderDistribution,
 } from '../../models/dashboard/employee-dashboard.models';
 import { Employee } from '../../models/employee.model';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIconModule } from '@angular/material/icon';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-employee-dashboard',
-  imports: [MatCardModule, MatTableModule, MatChipsModule, MatProgressSpinnerModule, MatIconModule],
+  standalone: true,
+  imports: [
+    MatCardModule,
+    MatTableModule,
+    MatChipsModule,
+    MatProgressSpinnerModule,
+    MatIconModule,
+    DatePipe,
+  ],
   templateUrl: './employee-dashboard.component.html',
   styleUrl: './employee-dashboard.component.css',
 })
 export class EmployeeDashboardComponent implements OnInit {
   private readonly dashboardService = inject(EmployeeDashboardService);
 
-  // Define the columns for the Material Table
   displayedColumns: string[] = ['name', 'admission', 'status'];
 
-  // UI State Signals
+  // Controle de estado da UI
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
 
-  // Data Signals - As listas e objetos devem iniciar vazios/nulos
+  // Sinais de dados
   metrics = signal<EmployeeStatusMetrics | null>(null);
   genderDistribution = signal<GenderDistribution | null>(null);
   recentHires = signal<Employee[]>([]);
@@ -36,29 +44,26 @@ export class EmployeeDashboardComponent implements OnInit {
     this.loadDashboardData();
   }
 
-  /**
-   * Orchestrates the fetching of all dashboard data
-   */
   loadDashboardData(): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    // Call Overview Metrics
-    this.dashboardService.getOverviewMetrics().subscribe({
-      next: (data) => this.metrics.set(data),
-      error: (err) => this.handleError(err),
-    });
+    // Agora fazemos uma única requisição veloz
+    this.dashboardService.getDashboardData().subscribe({
+      next: (data) => {
+        // Preenche os cards
+        this.metrics.set(data.metrics);
+        this.genderDistribution.set(data.gender);
+        this.recentHires.set(data.recent);
 
-    // Call Gender Distribution
-    this.dashboardService.getGenderDistribution().subscribe({
-      next: (data) => this.genderDistribution.set(data),
-      error: (err) => this.handleError(err),
+        // Remove a tela de carregamento (O segredo do sucesso!)
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Falha ao carregar dashboard:', err);
+        this.errorMessage.set('Falha ao processar os dados recebidos.');
+        this.isLoading.set(false);
+      },
     });
-  }
-
-  private handleError(error: any): void {
-    console.error('Dashboard Error:', error);
-    this.errorMessage.set('Failed to load some dashboard data. Please try again later.');
-    this.isLoading.set(false);
   }
 }
